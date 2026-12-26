@@ -239,7 +239,7 @@
     <div class="card" style="grid-column:1/-1">
       <h3><span class="dot prop"></span>Property Snapshot</h3>
       <div class="grid cols-4">
-        <div><label>Years Held Before Decoupling</label><input id="holdYears" type="number" placeholder="e.g. 4" step="0.5" oninput="refreshOA()"><p class="hint" id="ssdHint">SSD applies if sold within 4 yrs (16/12/8/4%); none once held 4+ yrs (purchases from 4 Jul 2025)</p><p class="hint" style="color:var(--warn);font-weight:600">Enter this first — the estimators use it.</p></div>
+        <div><label>Years Held Before Decoupling</label><input id="holdYears" type="number" placeholder="e.g. 4" step="0.5" oninput="refreshOA()"><p class="hint" id="ssdHint">SSD applies if sold within 4 yrs (16/12/8/4%); none once held more than 4 yrs (purchases from 4 Jul 2025)</p><p class="hint" style="color:var(--warn);font-weight:600">Enter this first — the estimators use it.</p></div>
         <div><label>Estimated Value at Decoupling ($)</label><input id="propVal" type="number" placeholder="e.g. 1,800,000">
           <details class="assump" id="valDetails" style="margin-top:6px;background:#f3f4f6">
             <summary>Estimate future value</summary>
@@ -706,8 +706,8 @@ function absd(price,res,onlyProp){
 // ---- SSD on share value ----
 function ssdRate(years,regime){
   const m=years; // years held before decoupling
-  if(regime==='new'){ if(m<=1)return .16; if(m<=2)return .12; if(m<=3)return .08; if(m<4)return .04; return 0; }  // 4-yr: 16/12/8/4, none once held 4+ yrs
-  if(m<=1)return .12; if(m<=2)return .08; if(m<3)return .04; return 0;                                          // 3-yr: 12/8/4, none once held 3+ yrs
+  if(regime==='new'){ if(m<=1)return .16; if(m<=2)return .12; if(m<=3)return .08; if(m<=4)return .04; return 0; }  // 4-yr: 16/12/8/4, none once held more than 4 yrs (IRAS: up to 4 yrs = 4%)
+  if(m<=1)return .12; if(m<=2)return .08; if(m<=3)return .04; return 0;                                         // 3-yr: 12/8/4, none once held more than 3 yrs (IRAS: up to 3 yrs = 4%)
 }
 // ---- loan helpers (monthly) ----
 function regTenure(age){return Math.max(5,Math.min(30,65-age));}            // default for full 75% LTV
@@ -1621,8 +1621,8 @@ function estCpf(){
 function ssdHintUI(){
   const el=$('ssdHint'); if(!el)return;
   el.textContent = ($('ssdRegime')&&$('ssdRegime').value==='old')
-    ? 'SSD applies if sold within 3 yrs (12/8/4%); none once held 3+ yrs (purchases 11 Mar 2017 – 3 Jul 2025)'
-    : 'SSD applies if sold within 4 yrs (16/12/8/4%); none once held 4+ yrs (purchases from 4 Jul 2025)';
+    ? 'SSD applies if sold within 3 yrs (12/8/4%); none once held more than 3 yrs (purchases 11 Mar 2017 – 3 Jul 2025)'
+    : 'SSD applies if sold within 4 yrs (16/12/8/4%); none once held more than 4 yrs (purchases from 4 Jul 2025)';
 }
 // auto-default the staying loan tenure to the years left to age 65 (unless user overrides)
 let tenureTouched=false;
